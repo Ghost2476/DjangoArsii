@@ -1,0 +1,53 @@
+{% extends 'base_admin.html' %}
+{% block title %}Edit {{ media.filename }}{% endblock %}
+{% block page_title %}Edit Media{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:520px">
+  <h2 class="card-title mb-6">Edit — {{ media.filename }}</h2>
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label class="form-label">Replace File (optional)</label>
+      {% if media.file %}
+        <div style="margin-bottom:var(--sp-2);font-size:var(--text-sm);color:var(--color-text-muted)">
+          Current:
+          <a href="{{ media.file.url }}" target="_blank" style="color:var(--color-primary)">{{ media.filename }}</a>
+        </div>
+      {% endif %}
+      <input class="form-input" type="file" name="file"
+             accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Type</label>
+      <select class="form-input" name="type">
+        <option value="image"    {% if media.type == 'image' %}selected{% endif %}>Image</option>
+        <option value="video"    {% if media.type == 'video' %}selected{% endif %}>Video</option>
+        <option value="document" {% if media.type == 'document' %}selected{% endif %}>Document</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Date</label>
+      <input class="form-input" type="date" name="date" value="{{ media.date|date:'Y-m-d' }}" required>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Linked Event (optional)</label>
+      <select class="form-input" name="event">
+        <option value="">--- None ---</option>
+        {% for e in events %}
+        <option value="{{ e.pk }}" {% if media.event.pk == e.pk %}selected{% endif %}>{{ e.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="flex-center gap-3">
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+      <a href="{% url 'admin_panel:media_detail' media.pk %}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base_admin.html' %}
+{% block title %}{{ media.filename }} — Media{% endblock %}
+{% block page_title %}Media Detail{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'admin_panel:media_edit' media.pk %}" class="btn btn-primary btn-sm">Edit</a>
+<form method="post" action="{% url 'admin_panel:media_delete' media.pk %}" style="display:inline">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-sm"
+          style="background:var(--color-error);color:#fff"
+          onclick="return confirm('Delete this file permanently?')">Delete</button>
+</form>
+{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-6);max-width:900px;align-items:start">
+
+  <!-- Preview -->
+  <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:var(--sp-4)">
+    {% if media.file %}
+      {% if media.type == 'image' %}
+        <img src="{{ media.file.url }}" alt="{{ media.filename }}"
+             style="width:100%;border-radius:var(--r-md);object-fit:contain;max-height:360px">
+      {% elif media.type == 'video' %}
+        <video controls style="width:100%;border-radius:var(--r-md);max-height:360px">
+          <source src="{{ media.file.url }}">
+        </video>
+      {% else %}
+        <div style="width:100%;padding:var(--sp-12);text-align:center;background:var(--color-surface-offset);border-radius:var(--r-md)">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="1.5" style="margin:0 auto var(--sp-4)">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14,2 14,8 20,8"/>
+          </svg>
+          <a href="{{ media.file.url }}" target="_blank" class="btn btn-primary btn-sm">Open File</a>
+        </div>
+      {% endif %}
+    {% else %}
+      <div style="padding:var(--sp-12);text-align:center;color:var(--color-text-muted)">No file uploaded</div>
+    {% endif %}
+  </div>
+
+  <!-- Info -->
+  <div class="card">
+    <h2 class="card-title mb-6">{{ media.filename }}</h2>
+    <div style="display:flex;flex-direction:column;gap:var(--sp-4)">
+      <div>
+        <div class="text-muted text-xs" style="margin-bottom:var(--sp-1)">TYPE</div>
+        <span class="badge badge-teal">{{ media.get_type_display }}</span>
+      </div>
+      <div>
+        <div class="text-muted text-xs" style="margin-bottom:var(--sp-1)">DATE</div>
+        <div style="font-weight:500">{{ media.date }}</div>
+      </div>
+      <div>
+        <div class="text-muted text-xs" style="margin-bottom:var(--sp-1)">LINKED EVENT</div>
+        <div style="font-weight:500">{{ media.event.title|default:"—" }}</div>
+      </div>
+      {% if media.file %}
+      <div>
+        <div class="text-muted text-xs" style="margin-bottom:var(--sp-1)">FILE URL</div>
+        <a href="{{ media.file.url }}" target="_blank"
+           style="color:var(--color-primary);font-size:var(--text-sm);word-break:break-all">
+          {{ media.file.url }}
+        </a>
+      </div>
+      {% endif %}
+    </div>
+    <div style="margin-top:var(--sp-6)">
+      <a href="{% url 'admin_panel:media_list' %}" class="btn btn-ghost btn-sm">← Back to Media</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

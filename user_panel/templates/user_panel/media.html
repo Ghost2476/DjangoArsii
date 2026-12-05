@@ -1,0 +1,44 @@
+{% extends 'base_user.html' %}
+{% block title %}Media — Member Panel{% endblock %}
+{% block page_title %}Media{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'user_panel:media_upload' %}" class="btn btn-primary btn-sm">+ Upload Media</a>
+{% endblock %}
+
+{% block content %}
+{% if messages %}
+  {% for message in messages %}
+  <div style="padding:var(--sp-3) var(--sp-4);border-radius:var(--r-md);margin-bottom:var(--sp-4);font-size:var(--text-sm);background:var(--color-success);color:#fff">{{ message }}</div>
+  {% endfor %}
+{% endif %}
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>FILENAME</th>
+        <th>TYPE</th>
+        <th>DATE</th>
+        <th>LINKED EVENT</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for f in media_files %}
+      <tr style="cursor:pointer" onclick="window.location='{% url 'user_panel:media_detail' f.pk %}'">
+        <td style="font-weight:500;color:var(--color-primary)">{{ f.filename }}</td>
+        <td><span class="badge badge-teal">{{ f.get_type_display }}</span></td>
+        <td>{{ f.date }}</td>
+        <td>{{ f.event.title|default:"—" }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="4" style="text-align:center;padding:var(--sp-12);color:var(--color-text-muted)">
+          No media files yet. <a href="{% url 'user_panel:media_upload' %}" style="color:var(--color-primary)">Upload one</a>.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

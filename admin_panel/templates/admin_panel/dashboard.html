@@ -1,19 +1,151 @@
 {% extends 'base_admin.html' %}
-{% block title %}Admin Dashboard{% endblock %}
-{% block page_content %}
-<h1 class="page__title">Dashboard</h1>
-<div class="stats">
-  <div class="stat-card">
-    <span class="stat-card__value">{{ stats.total_users }}</span>
-    <span class="stat-card__label">Total Users</span>
+{% block title %}Dashboard — Admin{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'admin_panel:event_create' %}" class="btn btn-primary btn-sm">+ New Event</a>
+{% endblock %}
+
+{% block content %}
+<!-- KPIs -->
+<div class="grid-4 mb-8">
+  <div class="card">
+    <div class="text-muted text-sm mb-4">Total Events</div>
+    <div style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:700;color:var(--color-primary)">{{ event_count }}</div>
   </div>
-  <div class="stat-card">
-    <span class="stat-card__value">{{ stats.total_admins }}</span>
-    <span class="stat-card__label">Total Admins</span>
+  <div class="card">
+    <div class="text-muted text-sm mb-4">Active Members</div>
+    <div style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:700;color:var(--color-primary)">{{ member_count }}</div>
   </div>
-  <div class="stat-card">
-    <span class="stat-card__value">{{ stats.total }}</span>
-    <span class="stat-card__label">All Accounts</span>
+  <div class="card">
+    <div class="text-muted text-sm mb-4">Collaborations</div>
+    <div style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:700;color:var(--color-primary)">{{ collab_count }}</div>
+  </div>
+  <div class="card">
+    <div class="text-muted text-sm mb-4">Total Budget</div>
+    <div style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:700;color:var(--color-primary)">{{ total_budget }} TND</div>
   </div>
 </div>
+
+<!-- Charts -->
+<div class="grid-2 mb-8">
+  <div class="card">
+    <h2 class="card-title mb-6">Budget per Event</h2>
+    <canvas id="budgetChart" height="220"></canvas>
+  </div>
+  <div class="card">
+    <h2 class="card-title mb-6">Events by Status</h2>
+    <canvas id="statusChart" height="220"></canvas>
+  </div>
+</div>
+
+<!-- Recent data -->
+<div class="grid-2">
+  <div class="card">
+    <div class="flex-between mb-6">
+      <h2 class="card-title">Recent Events</h2>
+      <a href="{% url 'admin_panel:events_list' %}" class="btn btn-ghost btn-sm">View all</a>
+    </div>
+    <div class="table-wrap" style="border:none;border-radius:0">
+      <table>
+        <thead><tr><th>Title</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for e in recent_events %}
+          <tr>
+            <td style="font-weight:500">{{ e.title }}</td>
+            <td>{{ e.date }}</td>
+            <td>
+              {% if e.status == 'completed' %}<span class="badge badge-green">Completed</span>
+              {% elif e.status == 'in_progress' %}<span class="badge badge-teal">In Progress</span>
+              {% else %}<span class="badge badge-muted">{{ e.get_status_display }}</span>{% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" style="text-align:center;padding:var(--sp-8);color:var(--color-text-muted)">No events yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="flex-between mb-6">
+      <h2 class="card-title">Registered Users</h2>
+      <a href="{% url 'admin_panel:users_list' %}" class="btn btn-ghost btn-sm">View all</a>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:var(--sp-3)">
+      {% for u in recent_users %}
+      <div class="flex-center gap-3" style="padding:var(--sp-3) 0;border-bottom:1px solid var(--color-divider)">
+        <div class="user-avatar">{{ u.username|first|upper }}</div>
+        <div>
+          <div style="font-weight:500;font-size:var(--text-sm)">{{ u.get_full_name|default:u.username }}</div>
+          <div class="text-muted text-xs">{{ u.email|default:"No email" }}</div>
+        </div>
+        {% if u.is_staff %}<span class="badge badge-teal" style="margin-left:auto">Admin</span>
+        {% else %}<span class="badge badge-muted" style="margin-left:auto">Member</span>{% endif %}
+      </div>
+      {% empty %}
+      <p class="text-muted text-sm" style="padding:var(--sp-8) 0;text-align:center">No users yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+const gridColor  = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)';
+const textColor  = isDark ? '#9a9997' : '#7a7974';
+const teal       = '#4f98a3';
+const tealLight  = 'rgba(79,152,163,0.18)';
+
+// Bar chart — Budget per event
+new Chart(document.getElementById('budgetChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ chart_labels|safe }},
+    datasets: [{
+      label: 'Budget (TND)',
+      data: {{ chart_budgets|safe }},
+      backgroundColor: tealLight,
+      borderColor: teal,
+      borderWidth: 2,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: textColor }, grid: { color: gridColor } },
+      y: { ticks: { color: textColor }, grid: { color: gridColor }, beginAtZero: true }
+    }
+  }
+});
+
+// Doughnut chart — Events by status
+new Chart(document.getElementById('statusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Planned', 'In Progress', 'Completed'],
+    datasets: [{
+      data: [{{ status_planned }}, {{ status_inprogress }}, {{ status_completed }}],
+      backgroundColor: ['rgba(79,152,163,0.25)', 'rgba(79,152,163,0.55)', teal],
+      borderColor: [teal, teal, teal],
+      borderWidth: 2,
+    }]
+  },
+  options: {
+    responsive: true,
+    cutout: '68%',
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: { color: textColor, padding: 16, font: { size: 12 } }
+      }
+    }
+  }
+});
+</script>
 {% endblock %}

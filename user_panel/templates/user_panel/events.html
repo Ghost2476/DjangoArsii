@@ -1,0 +1,37 @@
+{% extends 'base_user.html' %}
+{% block title %}Events — ARSII Poly{% endblock %}
+{% block page_title %}Events{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'user_panel:forms' %}" class="btn btn-primary btn-sm">+ New Event</a>
+{% endblock %}
+
+{% block content %}
+<div class="table-wrap card" style="padding:0">
+  <table>
+    <thead>
+      <tr><th>Title</th><th>Date</th><th>Type</th><th>Budget (TND)</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for e in events %}
+      <tr>
+        <td style="font-weight:500">{{ e.title }}</td>
+        <td>{{ e.date }}</td>
+        <td><span class="badge badge-muted">{{ e.get_type_display }}</span></td>
+        <td>{{ e.budget }}</td>
+        <td>
+          {% if e.status == 'completed' %}<span class="badge badge-green">Completed</span>
+          {% elif e.status == 'in_progress' %}<span class="badge badge-teal">In Progress</span>
+          {% elif e.status == 'planned' %}<span class="badge badge-muted">Planned</span>
+          {% else %}<span class="badge badge-muted">{{ e.get_status_display }}</span>{% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" style="text-align:center;padding:var(--sp-12);color:var(--color-text-muted)">
+        No events yet. <a href="{% url 'user_panel:forms' %}" style="color:var(--color-primary)">Schedule the first one</a>.
+      </td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

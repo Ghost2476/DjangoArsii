@@ -1,0 +1,157 @@
+{% extends 'base_user.html' %}
+{% block title %}Forms — ARSII Poly{% endblock %}
+{% block page_title %}Forms{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+
+  <div class="card">
+    <h2 class="card-title mb-6">Add Member</h2>
+    <form method="post" action="">
+      {% csrf_token %}
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input class="form-input" type="text" name="first_name" placeholder="Sara" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input class="form-input" type="text" name="last_name" placeholder="Belhadj" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Role</label>
+        <input class="form-input" type="text" name="role" placeholder="VP Technical">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" name="email" placeholder="sara@arsii.tn">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Department</label>
+        <input class="form-input" type="text" name="department" placeholder="Engineering 2A">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-input" name="status">
+          <option value="active">Active</option>
+          <option value="guest">Guest</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Save Member</button>
+    </form>
+  </div>
+
+  
+  <div class="card">
+    <h2 class="card-title mb-6">Schedule Event</h2>
+    <form method="post" action="">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Title</label>
+        <input class="form-input" type="text" name="title" placeholder="Hackathon 2026" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input class="form-input" type="date" name="date" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Budget (TND)</label>
+        <input class="form-input" type="number" name="budget" placeholder="500" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select class="form-input" name="type">
+          <option value="event">Event</option>
+          <option value="training">Training</option>
+          <option value="competition">Competition</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-input" name="status">
+          <option value="planned">Planned</option>
+          <option value="in_progress">In Progress</option>
+          <option value="completed">Completed</option>
+          <option value="to_confirm">To Confirm</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-input" name="description" rows="3" placeholder="Event details..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Save Event</button>
+    </form>
+  </div>
+
+ 
+  <div class="card">
+    <h2 class="card-title mb-6">Log Collaboration</h2>
+    <form method="post" action="">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Event</label>
+        <select class="form-input" name="event" required>
+          <option value="">--- Select Event ---</option>
+          {% for e in events %}<option value="{{ e.pk }}">{{ e.title }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Partner Club</label>
+        <input class="form-input" type="text" name="partner_club" placeholder="Club IEEE" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select class="form-input" name="type">
+          <option value="competition">Competition</option>
+          <option value="training">Training</option>
+          <option value="event">Event</option>
+          <option value="workshop">Workshop</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input class="form-input" type="date" name="date" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Save Collab</button>
+    </form>
+  </div>
+
+ 
+<div class="card">
+  <h2 class="card-title mb-6">Upload Media</h2>
+  <form method="post" action="{% url 'user_panel:media_upload' %}"
+        enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <div class="form-group">
+      <label class="form-label">File</label>
+      <input class="form-input" type="file" name="file"
+             accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Type</label>
+      <select class="form-input" name="type">
+        <option value="image">Image</option>
+        <option value="video">Video</option>
+        <option value="document">Document</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Date</label>
+      <input class="form-input" type="date" name="date" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Linked Event (optional)</label>
+      <select class="form-input" name="event">
+        <option value="">--- None ---</option>
+        {% for e in events %}<option value="{{ e.pk }}">{{ e.title }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary btn-full">Upload</button>
+  </form>
+</div>
+
+</div>
+{% endblock %}

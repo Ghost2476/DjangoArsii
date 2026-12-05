@@ -1,0 +1,40 @@
+{% extends 'base_admin.html' %}
+{% block title %}Log Collaboration — Admin{% endblock %}
+{% block page_title %}Log Collaboration{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:480px">
+  <h2 class="card-title mb-6">Log Collaboration</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="form-group">
+      <label class="form-label">Event</label>
+      <select class="form-input" name="event" required>
+        <option value="">--- Select Event ---</option>
+        {% for e in events %}<option value="{{ e.pk }}">{{ e.title }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Partner Club</label>
+      <input class="form-input" type="text" name="partner_club" placeholder="Club IEEE" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Type</label>
+      <select class="form-input" name="type">
+        <option value="competition">Competition</option>
+        <option value="training">Training</option>
+        <option value="event">Event</option>
+        <option value="workshop">Workshop</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Date</label>
+      <input class="form-input" type="date" name="date" required>
+    </div>
+    <div class="flex-center gap-3">
+      <button type="submit" class="btn btn-primary">Save Collab</button>
+      <a href="{% url 'admin_panel:collabs_list' %}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

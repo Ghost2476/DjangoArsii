@@ -1,0 +1,60 @@
+{% extends 'base_user.html' %}
+{% block title %}Media — Member Panel{% endblock %}
+{% block page_title %}Media{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'user_panel:media_upload' %}" class="btn btn-primary btn-sm">+ Upload</a>
+{% endblock %}
+
+{% block content %}
+{% if messages %}
+  {% for message in messages %}
+  <div style="padding:var(--sp-3) var(--sp-4);border-radius:var(--r-md);margin-bottom:var(--sp-4);
+    font-size:var(--text-sm);background:var(--color-success);color:#fff">{{ message }}</div>
+  {% endfor %}
+{% endif %}
+
+<!-- Grid view -->
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--sp-4)">
+  {% for f in media_files %}
+  <a href="{% url 'user_panel:media_detail' f.pk %}"
+     style="text-decoration:none;color:inherit">
+    <div class="card" style="padding:0;overflow:hidden;cursor:pointer;transition:box-shadow var(--transition-interactive)"
+         onmouseover="this.style.boxShadow='var(--shadow-lg)'"
+         onmouseout="this.style.boxShadow='var(--shadow-sm)'">
+
+      <div style="height:140px;background:var(--color-surface-offset);display:flex;align-items:center;justify-content:center;overflow:hidden">
+        {% if f.file and f.type == 'image' %}
+          <img src="{{ f.file.url }}" alt="{{ f.filename }}"
+               style="width:100%;height:100%;object-fit:cover">
+        {% elif f.type == 'video' %}
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="1.5">
+            <polygon points="5,3 19,12 5,21 5,3"/>
+          </svg>
+        {% else %}
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="1.5">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14,2 14,8 20,8"/>
+          </svg>
+        {% endif %}
+      </div>
+
+      <div style="padding:var(--sp-3) var(--sp-4)">
+        <div style="font-weight:600;font-size:var(--text-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+          {{ f.filename }}
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:var(--sp-1)">
+          <span class="badge badge-teal" style="font-size:10px">{{ f.get_type_display }}</span>
+          <span class="text-muted" style="font-size:var(--text-xs)">{{ f.date }}</span>
+        </div>
+      </div>
+    </div>
+  </a>
+  {% empty %}
+  <div style="grid-column:1/-1;text-align:center;padding:var(--sp-16);color:var(--color-text-muted)">
+    No media files yet.
+    <a href="{% url 'user_panel:media_upload' %}" style="color:var(--color-primary)">Upload the first one</a>.
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

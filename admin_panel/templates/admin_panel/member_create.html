@@ -1,0 +1,46 @@
+{% extends 'base_admin.html' %}
+{% block title %}New Member — Admin{% endblock %}
+{% block page_title %}New Member{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:560px">
+  <h2 class="card-title mb-6">Add Member</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">First Name</label>
+        <input class="form-input" type="text" name="first_name" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Last Name</label>
+        <input class="form-input" type="text" name="last_name" required>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Role</label>
+      <input class="form-input" type="text" name="role" placeholder="VP Technical">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" type="email" name="email">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Department</label>
+      <input class="form-input" type="text" name="department" placeholder="Engineering 2A">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <select class="form-input" name="status">
+        <option value="active">Active</option>
+        <option value="guest">Guest</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+    <div class="flex-center gap-3">
+      <button type="submit" class="btn btn-primary">Save Member</button>
+      <a href="{% url 'admin_panel:members_list' %}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

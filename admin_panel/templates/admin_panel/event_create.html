@@ -1,0 +1,50 @@
+{% extends 'base_admin.html' %}
+{% block title %}New Event — Admin{% endblock %}
+{% block page_title %}New Event{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:560px">
+  <h2 class="card-title mb-6">Schedule Event</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="form-group">
+      <label class="form-label">Title</label>
+      <input class="form-input" type="text" name="title" placeholder="Hackathon 2026" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Date</label>
+      <input class="form-input" type="date" name="date" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Budget (TND)</label>
+      <input class="form-input" type="number" name="budget" placeholder="500" min="0">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Type</label>
+      <select class="form-input" name="type">
+        <option value="event">Event</option>
+        <option value="training">Training</option>
+        <option value="competition">Competition</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <select class="form-input" name="status">
+        <option value="planned">Planned</option>
+        <option value="in_progress">In Progress</option>
+        <option value="completed">Completed</option>
+        <option value="to_confirm">To Confirm</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-input" name="description" rows="3" placeholder="Event details..."></textarea>
+    </div>
+    <div class="flex-center gap-3">
+      <button type="submit" class="btn btn-primary">Save Event</button>
+      <a href="{% url 'admin_panel:events_list' %}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

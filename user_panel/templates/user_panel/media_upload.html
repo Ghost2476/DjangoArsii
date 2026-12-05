@@ -1,0 +1,45 @@
+{% extends 'base_user.html' %}
+{% block title %}Upload Media{% endblock %}
+{% block page_title %}Upload Media{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:520px">
+  <h2 class="card-title mb-6">Upload a File</h2>
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label class="form-label">File</label>
+      <input class="form-input" type="file" name="file"
+             accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx" required>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Type</label>
+      <select class="form-input" name="type">
+        <option value="image">Image</option>
+        <option value="video">Video</option>
+        <option value="document">Document</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Date</label>
+      <input class="form-input" type="date" name="date" required>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Linked Event (optional)</label>
+      <select class="form-input" name="event">
+        <option value="">--- None ---</option>
+        {% for e in events %}<option value="{{ e.pk }}">{{ e.title }}</option>{% endfor %}
+      </select>
+    </div>
+
+    <div class="flex-center gap-3">
+      <button type="submit" class="btn btn-primary">Upload</button>
+      <a href="{% url 'user_panel:media_list' %}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

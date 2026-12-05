@@ -1,0 +1,31 @@
+{% extends 'base_user.html' %}
+{% block title %}Collaborations — ARSII Poly{% endblock %}
+{% block page_title %}Collaborations{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'user_panel:forms' %}" class="btn btn-primary btn-sm">+ Log Collaboration</a>
+{% endblock %}
+
+{% block content %}
+<div class="table-wrap card" style="padding:0">
+  <table>
+    <thead>
+      <tr><th>Partner Club</th><th>Event</th><th>Type</th><th>Date</th></tr>
+    </thead>
+    <tbody>
+      {% for c in collabs %}
+      <tr>
+        <td style="font-weight:500">{{ c.partner_club }}</td>
+        <td>{{ c.event.title }}</td>
+        <td><span class="badge badge-teal">{{ c.get_type_display }}</span></td>
+        <td>{{ c.date }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" style="text-align:center;padding:var(--sp-12);color:var(--color-text-muted)">
+        No collaborations yet. <a href="{% url 'user_panel:forms' %}" style="color:var(--color-primary)">Log one</a>.
+      </td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

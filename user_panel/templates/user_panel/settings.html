@@ -1,18 +1,21 @@
 {% extends 'base_user.html' %}
-{% block title %}Settings{% endblock %}
-{% block page_content %}
-<h1 class="page__title">Settings</h1>
-<form method="post" class="form form--card">
-  {% csrf_token %}
-  {% for field in form %}
-    <div class="form__group">
-      <label class="form__label">{{ field.label }}</label>
-      {{ field }}
-      {% if field.errors %}
-        <span class="form__error">{{ field.errors|join:', ' }}</span>
-      {% endif %}
+{% block title %}Settings — ARSII Poly{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:480px">
+  <h2 class="card-title mb-6">Change Password</h2>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+      <label class="form-label">New Password</label>
+      <input class="form-input" type="password" name="password1" placeholder="At least 8 characters" autocomplete="new-password">
     </div>
-  {% endfor %}
-  <button type="submit" class="btn btn--primary">Save Settings</button>
-</form>
+    <div class="form-group">
+      <label class="form-label">Confirm New Password</label>
+      <input class="form-input" type="password" name="password2" placeholder="Repeat password" autocomplete="new-password">
+    </div>
+    <button type="submit" class="btn btn-primary">Update Password</button>
+  </form>
+</div>
 {% endblock %}

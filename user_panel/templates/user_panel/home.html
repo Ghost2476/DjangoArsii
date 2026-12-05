@@ -1,6 +1,79 @@
 {% extends 'base_user.html' %}
-{% block title %}Dashboard{% endblock %}
-{% block page_content %}
-<h1 class="page__title">Welcome back, {{ request.user.username }}!</h1>
-<p class="page__subtitle">This is your personal dashboard.</p>
+{% block title %}Dashboard — ARSII Poly{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="grid-4 mb-8">
+  <div class="card">
+    <div class="text-muted text-sm mb-4">Total Events</div>
+    <div style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:700">{{ event_count }}</div>
+  </div>
+  <div class="card">
+    <div class="text-muted text-sm mb-4">Active Members</div>
+    <div style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:700">{{ member_count }}</div>
+  </div>
+  <div class="card">
+    <div class="text-muted text-sm mb-4">Collaborations</div>
+    <div style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:700">{{ collab_count }}</div>
+  </div>
+  <div class="card">
+    <div class="text-muted text-sm mb-4">Total Budget</div>
+    <div style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:700">{{ total_budget }} TND</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="flex-between mb-6">
+      <h2 class="card-title">Upcoming Events</h2>
+      <a href="{% url 'user_panel:events_list' %}" class="btn btn-ghost btn-sm">View all</a>
+    </div>
+    {% if upcoming_events %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Title</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for e in upcoming_events %}
+          <tr>
+            <td>{{ e.title }}</td>
+            <td>{{ e.date }}</td>
+            <td>
+              {% if e.status == 'completed' %}<span class="badge badge-green">Completed</span>
+              {% elif e.status == 'in_progress' %}<span class="badge badge-teal">In Progress</span>
+              {% else %}<span class="badge badge-muted">{{ e.get_status_display }}</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted text-sm" style="padding:var(--sp-8) 0;text-align:center">No events yet. <a href="{% url 'user_panel:forms' %}" style="color:var(--color-primary)">Schedule one</a>.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="flex-between mb-6">
+      <h2 class="card-title">Recent Members</h2>
+      <a href="{% url 'user_panel:members_list' %}" class="btn btn-ghost btn-sm">View all</a>
+    </div>
+    {% if recent_members %}
+    <div style="display:flex;flex-direction:column;gap:var(--sp-3)">
+      {% for m in recent_members %}
+      <div class="flex-center gap-3" style="padding:var(--sp-3) 0;border-bottom:1px solid var(--color-divider)">
+        <div class="user-avatar">{{ m.first_name|first|upper }}</div>
+        <div>
+          <div style="font-weight:500;font-size:var(--text-sm)">{{ m.first_name }} {{ m.last_name }}</div>
+          <div class="text-muted text-xs">{{ m.role }} — {{ m.department }}</div>
+        </div>
+        {% if m.status == 'active' %}<span class="badge badge-green" style="margin-left:auto">Active</span>
+        {% else %}<span class="badge badge-muted" style="margin-left:auto">{{ m.status }}</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted text-sm" style="padding:var(--sp-8) 0;text-align:center">No members yet. <a href="{% url 'user_panel:forms' %}" style="color:var(--color-primary)">Add one</a>.</p>
+    {% endif %}
+  </div>
+</div>
 {% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base_admin.html' %}
+{% block title %}Media — Admin{% endblock %}
+{% block page_title %}Media{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'admin_panel:media_create' %}" class="btn btn-primary btn-sm">+ Upload Media</a>
+{% endblock %}
+
+{% block content %}
+<div class="table-wrap card" style="padding:0">
+  <table>
+    <thead>
+      <tr><th>Filename</th><th>Type</th><th>Date</th><th>Linked Event</th></tr>
+    </thead>
+    <tbody>
+      {% for f in media_files %}
+      <tr>
+        <td style="font-weight:500">
+        <a href="{% url 'admin_panel:media_detail' f.pk %}" style="color:var(--color-primary)">
+            {{ f.filename }}
+        </a>
+        </td>
+        <td><span class="badge badge-teal">{{ f.get_type_display }}</span></td>
+        <td>{{ f.date }}</td>
+        <td>{{ f.event.title|default:"—" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" style="text-align:center;padding:var(--sp-12);color:var(--color-text-muted)">
+        No media yet. <a href="{% url 'admin_panel:media_create' %}" style="color:var(--color-primary)">Upload one</a>.
+      </td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

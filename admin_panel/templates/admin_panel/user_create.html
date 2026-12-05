@@ -1,0 +1,49 @@
+{% extends 'base_admin.html' %}
+{% block title %}Create User — Admin{% endblock %}
+{% block page_title %}Create User{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:560px">
+  <h2 class="card-title mb-6">New User</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">First Name</label>
+        <input class="form-input" type="text" name="first_name" placeholder="Rayen">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Last Name</label>
+        <input class="form-input" type="text" name="last_name" placeholder="Turki">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input class="form-input" type="text" name="username" placeholder="rayen_turki" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" type="email" name="email" placeholder="rayen@arsii.tn">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" name="password1" placeholder="At least 8 characters" required autocomplete="new-password">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Confirm Password</label>
+      <input class="form-input" type="password" name="password2" placeholder="Repeat password" required autocomplete="new-password">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Role</label>
+      <select class="form-input" name="is_staff">
+        <option value="0">Member</option>
+        <option value="1">Admin</option>
+      </select>
+    </div>
+    <div class="flex-center gap-3" style="margin-top:var(--sp-4)">
+      <button type="submit" class="btn btn-primary">Create User</button>
+      <a href="{% url 'admin_panel:users_list' %}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

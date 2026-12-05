@@ -1,18 +1,31 @@
 {% extends 'base_user.html' %}
-{% block title %}Profile{% endblock %}
-{% block page_content %}
-<h1 class="page__title">My Profile</h1>
-<form method="post" enctype="multipart/form-data" class="form form--card">
-  {% csrf_token %}
-  {% for field in form %}
-    <div class="form__group">
-      <label class="form__label">{{ field.label }}</label>
-      {{ field }}
-      {% if field.errors %}
-        <span class="form__error">{{ field.errors|join:', ' }}</span>
-      {% endif %}
+{% block title %}Profile — ARSII Poly{% endblock %}
+{% block page_title %}Profile{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:560px">
+  <h2 class="card-title mb-6">Edit Profile</h2>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">First Name</label>
+        <input class="form-input" type="text" name="first_name" value="{{ request.user.first_name }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Last Name</label>
+        <input class="form-input" type="text" name="last_name" value="{{ request.user.last_name }}">
+      </div>
     </div>
-  {% endfor %}
-  <button type="submit" class="btn btn--primary">Save Changes</button>
-</form>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input class="form-input" type="text" value="{{ request.user.username }}" disabled style="opacity:.5;cursor:not-allowed">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" type="email" name="email" value="{{ request.user.email }}">
+    </div>
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+  </form>
+</div>
 {% endblock %}
